@@ -148,6 +148,7 @@ One writing-voice twin, and drafts, titles, edits and final checks all answer to
 | `/deeptwin:absorb` | Turn one piece of feedback into a judgment case |
 | `/deeptwin:backpass` | Weekly: read the loss signal, propose ≤5 edits, you approve |
 | `/deeptwin:eval` | Score the twin against its holdout set |
+| `/deeptwin:status` | See what has been absorbed, what is waiting, what has not been mined |
 
 ## Prior art
 

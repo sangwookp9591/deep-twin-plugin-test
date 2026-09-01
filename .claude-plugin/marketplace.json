@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "deeptwin",
+  "description": "DeepTwin — an independent judgment agent that learns why you decide, not just what you know.",
+  "owner": {
+    "name": "sangwookp",
+    "url": "https://github.com/sangwookp9591"
+  },
+  "plugins": [
+    {
+      "name": "deeptwin",
+      "source": "./",
+      "description": "Build a DeepTwin: a separate agent that reconstructs how you decide by reasoning from your recorded judgment cases, rather than checking a list of rules you managed to write down. Mines your existing agent transcripts and git history for real decisions, promotes repeated patterns into principles only on evidence from two or more sessions, stores everything as an Obsidian vault in your repo, and keeps itself honest with a holdout regression test.",
+      "category": "productivity"
+    }
+  ]
+}

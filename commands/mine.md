@@ -66,6 +66,9 @@ Reserve **one in five** pairs into `holdout/` using the format in `holdout/READM
 before writing any principle, and never read them again — a twin scored on answers it has seen
 looks like it is improving while it degrades.
 
+Record `source_file` on every pair: the path where the "After" text lives today. `/deeptwin:eval`
+blocks it per pair, because the current file *is* the answer for anything mined from history.
+
 Say how many pairs went to holdout. Under about 10, say plainly that the score will be noisy.
 
 ## Stage 4 — propose principles

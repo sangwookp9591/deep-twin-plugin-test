@@ -31,6 +31,7 @@ Run `/deeptwin:eval` after each backward pass and watch the direction, not the a
 ```markdown
 ---
 source: <commit sha | session id>
+source_file: <path where the After text now lives>
 scope: <narrow area>
 ---
 
@@ -43,3 +44,14 @@ scope: <narrow area>
 
 No reasoning here — reasoning belongs in `judgments/`. A holdout pair is a question and its answer,
 nothing more.
+
+## The leak this folder cannot close by itself
+
+`source_file` is not bookkeeping. When a pair is mined from a past commit, the "After" text is
+whatever is in the repository **right now** — so a judge that opens that file has read the answer,
+and sealing this folder does nothing about it. This was found in practice, by a judge that noticed
+it had seen the current copy while looking for context and said so.
+
+`/deeptwin:eval` passes `source_file` to each judge as a blocklist. Reading source in general stays
+allowed: checking whether a claim is factually true (axis 1) needs it, and the sharpest judgment in
+that first run came from a judge that traced a number back to where it was defined.

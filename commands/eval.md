@@ -24,8 +24,23 @@ holdout from git history.
 For each pair, launch the `twin` agent with **only** the `Before` text and the twin name. Never
 include the `After` text, and never let the agent read `holdout/` itself.
 
+**Also block the pair's `source_file`.** Sealing `holdout/` is not enough: a pair mined from a past
+commit has its "After" sitting in the repository right now, so opening that file hands over the
+answer. Name the file in the prompt and say not to open it.
+
+Do not block source reading in general. Judging whether a claim is factually true needs it — in the
+first recorded run, the strongest judgment came from a judge that traced a number back to its
+definition and found the denominator had been widened.
+
+If a pair has no `source_file`, say so when reporting: that pair's score is unverified, because
+nothing stopped the judge from reading the answer.
+
 Use the Task tool so each judgment runs in its own context. Judging pairs in sequence in one
 context leaks answers from pair to pair, and the leak flatters the score.
+
+A judge that reports having seen the answer has done the right thing. Mark that pair contaminated,
+drop it from the score, and say so in the report — a self-declared leak is worth more than a clean
+number.
 
 ## Step 3 — score
 

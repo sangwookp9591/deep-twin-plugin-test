@@ -56,6 +56,18 @@ SYNTHETIC_CONTAINS = (
     "orchestration message. Run `orca",
 )
 
+# Multi-agent harnesses inject messages that carry the `user` role but were written by another
+# agent: coordinator instructions, worker dispatches, orchestration mailbox notices. They read like
+# commands from a person and are the largest remaining noise class once the obvious prefixes are
+# gone. Extend with --exclude for a harness not covered here.
+SYNTHETIC_REGEX = (
+    re.compile(r"^You have \d+ orchestration message"),
+    re.compile(r"^-{2,}\s*Orchestration Messages"),
+    re.compile(r"^\[(코디네이터|coordinator|orchestrator|supervisor|dispatcher)\b", re.IGNORECASE),
+    re.compile(r'^Run the "[^"]+" workflow\.'),
+    re.compile(r"^(From|To): TERM_[0-9A-F-]{8,}", re.IGNORECASE),
+)
+
 INTERRUPT_MARKERS = (
     "[Request interrupted by user]",
     "[Request interrupted by user for tool use]",
@@ -90,11 +102,15 @@ def normalize(text: str) -> str:
     return " ".join(text.split())
 
 
-def is_synthetic(text: str) -> bool:
+def is_synthetic(text: str, extra: tuple = ()) -> bool:
     t = text.lstrip()
     if any(t.startswith(p) for p in SYNTHETIC_PREFIX):
         return True
     if any(c in t[:400] for c in SYNTHETIC_CONTAINS):
+        return True
+    if any(r.search(t) for r in SYNTHETIC_REGEX):
+        return True
+    if any(r.search(t) for r in extra):
         return True
     stripped = IMAGE_HEADER.sub("", t).strip()
     if not stripped:  # attachment header only
@@ -132,7 +148,7 @@ def assistant_text(record: dict, limit: int = 600) -> str:
     return ""
 
 
-def extract_session(path: Path) -> list[dict]:
+def extract_session(path: Path, extra_noise: tuple = ()) -> list[dict]:
     """Extract human turns from one session, each tagged with the signal that precedes it."""
     turns: list[dict] = []
     interrupted = False          # previous human record was an interruption marker
@@ -166,7 +182,7 @@ def extract_session(path: Path) -> list[dict]:
                 interrupted = True
                 continue
 
-            if is_synthetic(flat):
+            if is_synthetic(flat, extra_noise):
                 continue
 
             body = redact(IMAGE_HEADER.sub("", flat).strip())
@@ -227,16 +243,19 @@ def main() -> None:
     ap.add_argument("--since", help="ISO date; keep turns on or after it")
     ap.add_argument("--signals", default="interrupt,correction,reissue",
                     help="comma-separated signals to keep, or 'all'")
+    ap.add_argument("--exclude", action="append", default=[],
+                    help="extra regex for harness-injected noise; repeatable")
     args = ap.parse_args()
 
     keep = None if args.signals == "all" else set(args.signals.split(","))
+    extra_noise = tuple(re.compile(p) for p in args.exclude)
 
     turns: list[dict] = []
     files = session_files(args.project, args.all)
     # The same turn can appear in more than one session file when a session is resumed or forked.
     seen_keys: set[tuple[str, str]] = set()
     for path in files:
-        for turn in extract_session(path):
+        for turn in extract_session(path, extra_noise):
             key = (turn["ts"], turn["text"])
             if key in seen_keys:
                 continue

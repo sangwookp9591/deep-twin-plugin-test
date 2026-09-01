@@ -1,0 +1,15 @@
+{
+  "name": "deeptwin",
+  "description": "Build a DeepTwin: a portable judgment module that learns why you decide, not just what you know. Mines your existing agent transcripts and git history for judgment cases, promotes repeated patterns into principles, and keeps them honest with a holdout regression test.",
+  "version": "0.1.0",
+  "author": {
+    "name": "sangwookp"
+  },
+  "keywords": [
+    "memory",
+    "judgment",
+    "personalization",
+    "principles",
+    "feedback"
+  ]
+}

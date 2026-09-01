@@ -3,6 +3,7 @@ id: JUDGMENT_ID
 twin: TWIN_NAME
 date: YYYY-MM-DD
 signal: interrupt        # interrupt | correction | reissue | stated
+reason: stated           # stated | inferred — was the *why* said out loud?
 scope:                   # the narrow area this touches
 principles: []           # filled in when this case is promoted; wikilinks
 tags:
@@ -42,8 +43,9 @@ If the reasoning was not stated, say so plainly:
 
 > Not stated. Inferred from the change: …
 
-An inferred reason is weaker evidence than a stated one and should be marked as such when this case
-is used to support a promotion.
+Set `reason: inferred` in the front matter when you do. A promotion cannot rest on inferred reasons
+alone — otherwise the model's reading of a change becomes the person's principle, which is the
+failure this whole design exists to avoid.
 
 ## Related
 

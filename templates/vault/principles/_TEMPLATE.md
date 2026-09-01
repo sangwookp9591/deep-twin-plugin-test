@@ -1,6 +1,7 @@
 ---
 id: PRINCIPLE_ID
 twin: TWIN_NAME
+scope:                   # the area this rules on — used to detect conflicting principles
 status: active           # active | provisional | superseded
 valid_at: YYYY-MM-DD
 invalid_at:              # set when superseded — never delete the note

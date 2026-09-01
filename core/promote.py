@@ -124,6 +124,13 @@ def evaluate(vault: Path, proposal: dict, judgments: dict, principles: dict, con
     failures: list[str] = []
     notes: list[str] = []
 
+    # A principle the person stated outright is not an induction from cases, so the evidence gates
+    # do not apply to it. Waiting for two sessions of corrections before honoring an instruction
+    # that was already given in plain words is the system arguing with its own operator.
+    if proposal.get("origin") == "declared":
+        notes.append("origin=declared — evidence gates skipped")
+        return {"id": proposal.get("id"), "verdict": "PASS", "failures": [], "notes": notes}
+
     # --- evidence exists ---
     missing = [c for c in cited if c not in judgments]
     if missing:
